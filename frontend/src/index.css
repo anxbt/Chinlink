@@ -1,0 +1,105 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 220 16% 7%;
+    --background-mid: 210 14% 12%;
+    --background-end: 213 18% 10%;
+    --foreground: 210 40% 96%;
+
+    --card: 215 18% 13%;
+    --card-foreground: 210 40% 96%;
+    --card-elevated: 214 16% 17%;
+
+    --popover: 215 18% 13%;
+    --popover-foreground: 210 40% 96%;
+
+    --primary: 158 100% 33%;
+    --primary-foreground: 220 16% 7%;
+
+    --secondary: 214 16% 17%;
+    --secondary-foreground: 210 40% 96%;
+
+    --muted: 214 16% 17%;
+    --muted-foreground: 210 9% 58%;
+
+    --accent: 145 63% 49%;
+    --accent-foreground: 220 16% 7%;
+
+    --destructive: 0 62% 55%;
+    --destructive-foreground: 210 40% 96%;
+
+    --warning: 43 100% 39%;
+    --warning-foreground: 220 16% 7%;
+
+    --border: 215 14% 18%;
+    --input: 215 14% 18%;
+    --ring: 158 100% 33%;
+
+    --radius: 1rem;
+
+    --sidebar-background: 220 16% 7%;
+    --sidebar-foreground: 210 40% 96%;
+    --sidebar-primary: 158 100% 33%;
+    --sidebar-primary-foreground: 220 16% 7%;
+    --sidebar-accent: 214 16% 17%;
+    --sidebar-accent-foreground: 210 40% 96%;
+    --sidebar-border: 215 14% 18%;
+    --sidebar-ring: 158 100% 33%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-family: 'Inter', sans-serif;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Inter', sans-serif;
+    letter-spacing: -0.025em;
+  }
+
+  .font-mono {
+    font-family: 'JetBrains Mono', monospace;
+  }
+}
+
+@layer utilities {
+  .bg-gradient-main {
+    background: linear-gradient(180deg, hsl(220 16% 7%) 0%, hsl(210 14% 12%) 50%, hsl(213 18% 10%) 100%);
+  }
+
+  .bg-gradient-card {
+    background: linear-gradient(135deg, hsl(215 18% 13%) 0%, hsl(214 16% 17%) 100%);
+  }
+
+  .border-liquidated {
+    border-color: hsl(0 62% 55% / 0.5);
+    box-shadow: 0 0 20px hsl(0 62% 55% / 0.1);
+  }
+
+  .text-risk-low {
+    color: hsl(145 63% 49%);
+  }
+
+  .text-risk-medium {
+    color: hsl(43 100% 39%);
+  }
+
+  .text-risk-high {
+    color: hsl(30 80% 50%);
+  }
+
+  .text-risk-critical {
+    color: hsl(0 62% 55%);
+  }
+}

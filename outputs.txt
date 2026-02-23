@@ -1,0 +1,8 @@
+to run the workflow = cre workflow simulate . --broadcast;
+ or 
+cre workflow simulate . --broadcast --project-root /Users/rishav/Desktop/Chinlink/workflow
+
+
+1 http = {"ipfsHash": "QmDemo123", "debtorName": "Meridian Capital Corp", "amount": "2500000000000000000", "dueDate": 1756684800, "seller": "0xC1F39FAcbB12C6abE4082D1448A7E79132bC4853"}
+
+

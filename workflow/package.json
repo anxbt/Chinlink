@@ -1,0 +1,22 @@
+{
+  "name": "invoiceguard-workflow",
+  "version": "1.0.0",
+  "description": "Chainlink CRE workflow for InvoiceGuard v2 - AI-powered invoice factoring with continuous risk monitoring",
+  "main": "src/workflow.ts",
+  "scripts": {
+    "build": "tsc",
+    "compile": "cre workflow compile",
+    "deploy": "cre workflow deploy --target staging-settings",
+    "simulate:http": "cre workflow simulate --trigger http",
+    "simulate:log": "cre workflow simulate --trigger log",
+    "simulate:cron": "cre workflow simulate --trigger cron"
+  },
+  "dependencies": {
+    "@chainlink/cre-sdk": "latest",
+    "viem": "2.34.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0",
+    "@types/bun": "1.2.21"
+  }
+}
