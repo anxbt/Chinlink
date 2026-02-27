@@ -1,208 +1,342 @@
-# InvoiceGuard v2
+# InvoiceGuard
 
-> AI-powered invoice factoring with real-time risk monitoring using Chainlink CRE.
-
-**Built for Chainlink Convergence Hackathon 2026**
+> **Decentralized Credit Risk & Liquidation Engine for Tokenized Private Debt**
+>
+> Continuous risk reassessment. Deterministic liquidation enforcement. Powered by Chainlink CRE.
 
 ---
 
-## Architecture
+## 🌍 Live Deployment
 
+- **Frontend:** [https://your-demo-link.vercel.app](https://your-demo-link.vercel.app)
+- **Sepolia Contract:** [`0x013E47Bfc9C25902Ef05A5699fF9c47149Aba759`](https://sepolia.etherscan.io/address/0x013E47Bfc9C25902Ef05A5699fF9c47149Aba759)
+- **Workflow Repository:** [github.com/your-username/invoiceguard](https://github.com/your-username/invoiceguard)
+
+---
+
+## 🚨 The Problem
+
+Private credit markets rely on static underwriting.
+
+Once an invoice is financed:
+
+- Risk is rarely reassessed.
+- Deteriorating debtors go unnoticed.
+- Liquidation requires manual intervention.
+- Capital remains exposed.
+
+**There is a structural lag between risk deterioration and capital protection.**
+
+---
+
+## ✅ The Solution
+
+InvoiceGuard is a decentralized credit risk automation engine built using Chainlink's **Compute Runtime Environment (CRE)**.
+
+It:
+
+- Tokenizes invoices on-chain
+- Continuously reassesses risk using CRE CRON triggers
+- Automatically enforces liquidation when risk crosses threshold
+- Enables deterministic capital protection
+
+> This is not a marketplace.
+> It is a **credit risk infrastructure layer**.
+
+---
+
+## 🧠 How It Works
+
+**Step 1 — Tokenize Invoice**
+CRE HTTP Trigger → Assign consensus risk → Mint invoice on-chain
+
+**Step 2 — Investor Funds**
+Advance rate determined by risk score → Capital deployed on-chain
+
+**Step 3 — Continuous Monitoring**
+CRE CRON trigger reassesses unpaid invoices
+
+**Step 4 — Liquidation Enforcement**
+If `riskScore ≥ 80` → contract transitions to `isLiquidated = true`
+
+**Step 5 — Claim Exit**
+Investor claims liquidation payout (15% discount enforced on-chain)
+
+### Architecture Diagram
+
+```mermaid
+flowchart TB
+    subgraph Triggers["CRE Triggers"]
+        HTTP["HTTP Trigger"]
+        CRON["CRON Trigger<br/>(Daily)"]
+        LOG["Log Trigger"]
+    end
+
+    subgraph CRE["Chainlink CRE Workflow"]
+        AI["Gemini AI<br/>Risk Scoring"]
+        ENCODE["ABI Encode<br/>Report"]
+        CONSENSUS["Consensus<br/>Aggregation"]
+    end
+
+    subgraph Contract["InvoiceToken.sol (Sepolia)"]
+        ONREPORT["onReport()"]
+        TOK["0x00 → Tokenize"]
+        RELEASE["0x01 → Release Payment"]
+        UPDATE["0x02 → Update Risk"]
+        LIQ{"riskScore ≥ 80?"}
+        LIQUIDATED["isLiquidated = true"]
+    end
+
+    subgraph Users["User Actions"]
+        SELLER["Seller<br/>Uploads Invoice"]
+        INVESTOR["Investor<br/>Purchases Invoice"]
+        CLAIM["Investor<br/>Claims Liquidation"]
+        SETTLE["Request<br/>Settlement"]
+    end
+
+    SELLER -->|"invoice data"| HTTP
+    HTTP --> AI --> CONSENSUS --> ENCODE --> ONREPORT
+    ONREPORT --> TOK
+
+    CRON --> AI
+    ONREPORT --> UPDATE
+    UPDATE --> LIQ
+    LIQ -->|Yes| LIQUIDATED
+    LIQUIDATED --> CLAIM
+
+    SETTLE -->|"emits event"| LOG
+    LOG --> ONREPORT
+    ONREPORT --> RELEASE
+
+    INVESTOR -->|"pays advance"| TOK
 ```
-┌─────────────────────────────────────────────────────────────────────────┐
-│                              USER LAYER                                 │
-│  Seller (Uploads) │ Investor (Purchases) │ Debtor (Pays) │ Auditor     │
-└──────────────────────────────┬──────────────────────────────────────────┘
-                               │
-┌──────────────────────────────▼──────────────────────────────────────────┐
-│                         CRE WORKFLOW LAYER                              │
-│                                                                         │
-│  HTTP Trigger ──→ Gemini AI Risk Score ──→ EVM Write (Tokenize)        │
-│  Log Trigger  ──→ Verify Due Date ──→ EVM Write (Release Payment)      │
-│  CRON Trigger ──→ AI Re-assess All ──→ EVM Write (Update Risk Scores)  │
-│                                                                         │
-│  Capabilities: HTTPClient · EVMClient · CronCapability                  │
-└──────────────────────────────┬──────────────────────────────────────────┘
-                               │
-┌──────────────────────────────▼──────────────────────────────────────────┐
-│                         BLOCKCHAIN LAYER (Sepolia)                      │
-│                                                                         │
-│  InvoiceToken.sol                                                       │
-│  ├── onReport() ─→ _processReport() routing by prefix byte             │
-│  ├── 0x00: _tokenizeInvoice()  → InvoiceTokenized event                │
-│  ├── 0x01: _releasePayment()   → PaymentReleased event                 │
-│  ├── 0x02: _updateRiskScore()  → RiskAlert event (if Δ > 20)           │
-│  ├── purchaseInvoice()         → InvoicePurchased event                 │
-│  └── requestSettlement()       → SettlementRequested event (Log trigger)│
-└─────────────────────────────────────────────────────────────────────────┘
+
+---
+
+## 🔗 Chainlink CRE Integration (Core of This Project)
+
+InvoiceGuard uses all three CRE trigger types in a unified financial state machine:
+
+| Trigger Type | Purpose | Contract Effect |
+|---|---|---|
+| **HTTP Trigger** | Tokenization | Calls `onReport` (`0x00` prefix) |
+| **CRON Trigger** | Risk reassessment | Calls `_updateRiskScore` (`0x02` prefix) |
+| **Log Trigger** | Settlement automation | Calls `_releasePayment` (`0x01` prefix) |
+
+**CRE is not decorative.**
+
+Risk updates directly modify financial state. Consensus-verified off-chain computation is required before altering on-chain liquidation logic. A centralized cron server would introduce manipulation risk.
+
+CRE ensures:
+
+- Deterministic execution
+- Consensus aggregation
+- Tamper-resistant state transitions
+
+---
+
+## ⚙️ Smart Contract Architecture
+
+**Core Contract:** `InvoiceToken.sol`
+
+Key features:
+
+- `onReport(bytes metadata, bytes report)` — CRE entry point
+- Prefix-based routing:
+  - `0x00` → Tokenize
+  - `0x01` → Release payment
+  - `0x02` → Update risk
+- Liquidation threshold: **80**
+- Liquidation discount: **15%**
+- Basis point math for precision
+- State-change-before-external-call pattern
+- Reserve-backed liquidation payouts
+
+---
+
+## 📊 Liquidation Logic
+
+```solidity
+if (newScore >= LIQUIDATION_THRESHOLD && !isPaid && !isLiquidated) {
+    isLiquidated = true;
+    liquidationPrice = amount * (10000 - 1500) / 10000;
+}
 ```
 
-## Key Differentiator
+**Deterministic. No human approval.**
 
-**Continuous Risk Monitoring via CRON Trigger** — Traditional factoring assesses risk once at origination. InvoiceGuard re-assesses ALL unpaid invoices daily using Gemini AI, updating risk scores on-chain and alerting investors to significant changes.
+---
 
-## Project Structure
+## 🧪 CRE Workflow Trigger Walkthrough
 
-```
-invoiceguard-v2/
-├── contracts/              # Foundry — Solidity smart contracts
-│   ├── src/InvoiceToken.sol
-│   ├── test/InvoiceToken.t.sol
-│   └── script/Deploy.s.sol
-├── workflow/               # Chainlink CRE — TypeScript workflows
-│   ├── src/workflow.ts
-│   ├── src/triggers/       # HTTP, Log, CRON handlers
-│   └── src/utils/          # Gemini AI, ABI encoding
-├── frontend/               # React + Vite + Tailwind
-│   └── src/pages/          # Landing, Dashboard, Tokenize, Detail, Monitor
-├── .env.example
-└── README.md
-```
+To test locally using `cre workflow simulate`:
 
-## Quick Start
-
-### Prerequisites
-
-- [Foundry](https://book.getfoundry.sh/getting-started/installation)
-- [Bun](https://bun.sh/) (v1.3+)
-- [Chainlink CRE CLI](https://docs.chain.link/cre)
-- Gemini API key ([Google AI Studio](https://aistudio.google.com/))
-
-### 1. Clone & Configure
+### Trigger 0 — HTTP (Tokenization)
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/invoiceguard-v2.git
-cd invoiceguard-v2
-cp .env.example .env
-# Edit .env with your keys
+cd workflow
+cre workflow simulate . --broadcast
+# Select trigger-index: 0
 ```
 
-### 2. Smart Contracts
+Payload:
+
+```json
+{
+  "ipfsHash": "QmDemo123",
+  "debtorName": "Meridian Capital Corp",
+  "amount": "2500000000000000000",
+  "dueDate": 1756684800,
+  "seller": "0xSELLER_ADDRESS"
+}
+```
+
+<!-- INSERT HTTP SIMULATION SCREENSHOT HERE -->
+
+### Trigger 1 — CRON (Risk Reassessment)
+
+```bash
+cre workflow simulate . --broadcast
+# Select trigger-index: 1
+```
+
+Expected output:
+
+```
+[CRON] Found unpaid invoices
+[CRON] Updating risk...
+[TX] Status: 2
+```
+
+<!-- INSERT CRON SIMULATION SCREENSHOT HERE -->
+
+### Trigger 2 — LOG (Settlement)
+
+Requires a real `SettlementRequested` event on-chain.
+
+```bash
+cre workflow simulate . \
+  --broadcast \
+  --trigger-index 2 \
+  --evm-tx-hash 0xTRANSACTION_HASH \
+  --evm-event-index 0
+```
+
+<!-- INSERT LOG TRIGGER SCREENSHOT HERE -->
+
+---
+
+## 🖥️ Frontend Overview
+
+### Dashboard
+
+- Active invoices
+- Liquidated invoices
+- Risk gauge visualization
+
+### Invoice Detail
+
+- Advance rate calculation
+- Liquidation threshold display
+- Claim liquidation button
+
+### Monitor Page
+
+- Total unpaid value
+- High-risk count
+- Liquidated count
+- Real-time on-chain state
+
+<!-- INSERT DASHBOARD SCREENSHOT HERE -->
+
+---
+
+## 🛠️ Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Smart Contracts | Solidity 0.8.x, Foundry |
+| CRE Workflow | TypeScript, Chainlink CRE SDK |
+| AI Risk Scoring | Google Gemini API |
+| Frontend | React, Vite |
+| Web3 | Wagmi, Viem |
+| Network | Ethereum Sepolia Testnet |
+
+---
+
+## 🚀 Local Setup
+
+### Smart Contracts
 
 ```bash
 cd contracts
-
-# Run tests (21 tests)
-forge test -vvv
-
-# Deploy to local Anvil
-anvil &
-forge script script/Deploy.s.sol --rpc-url http://127.0.0.1:8545 --broadcast
-
-# Deploy to Sepolia
-FORWARDER=0x15fc6ae953e024d975e77382eeec56a9101f9f88 \
-forge script script/Deploy.s.sol \
-  --rpc-url $SEPOLIA_RPC_URL \
-  --private-key $CRE_ETH_PRIVATE_KEY \
-  --broadcast --verify
+forge install
+forge build
+forge test
 ```
 
-### 3. CRE Workflow
+### CRE Workflow
 
 ```bash
 cd workflow
 bun install
-
-# Update config.staging.json with deployed contract address
-
-# Compile workflow
-cre workflow compile
-
-# Simulate triggers
-cre workflow simulate --trigger http \
-  --payload '{"ipfsHash":"QmTest","debtorName":"AcmeCorp","amount":"1000000000000000000","dueDate":1750000000}'
-
-# Deploy to staging
-cre workflow deploy --target staging-settings
+cre workflow simulate . --broadcast
 ```
 
-### 4. Frontend
+### Frontend
 
 ```bash
 cd frontend
-bun install
-bun run dev
-# Open http://localhost:5173
+npm install
+npm run dev
 ```
 
-## Smart Contract
+#### Environment Variables (`.env`)
 
-**InvoiceToken.sol** — Report-driven contract using Chainlink CRE's `onReport` pattern.
-
-| Function | Description |
-|----------|-------------|
-| `onReport(metadata, report)` | CRE entry point — routes by prefix byte |
-| `purchaseInvoice(invoiceId)` | Buy invoice NFT by paying advance amount |
-| `requestSettlement(invoiceId, reason)` | Triggers Log-based automated settlement |
-| `getInvoice(invoiceId)` | Read invoice details |
-| `getUnpaidInvoices()` | List all active invoices |
-
-### Risk Score → Advance Rate
-
-| Score | Risk Level | Advance Rate |
-|-------|-----------|-------------|
-| 0-30  | Low       | 95%         |
-| 31-60 | Medium    | 85%         |
-| 61-80 | High      | 75%         |
-| 81-100| Critical  | 65%         |
-
-## CRE Workflow Triggers
-
-| Trigger | Type | Fires When | Action |
-|---------|------|-----------|--------|
-| HTTP | `POST` | New invoice submission | AI risk score → mint NFT |
-| Log | `SettlementRequested` event | Settlement requested | Verify & release payment |
-| CRON | `0 0 * * *` (daily midnight) | Scheduled | Re-assess all unpaid invoices |
-
-## Deployed Contracts
-
-| Network | Contract | Address |
-|---------|----------|---------|
-| Sepolia | InvoiceToken | TBD |
-| Sepolia | CRE Forwarder | `0x15fc6ae953e024d975e77382eeec56a9101f9f88` |
-
-## Tech Stack
-
-- **Smart Contracts**: Solidity 0.8.24 + Foundry
-- **Workflow**: TypeScript + Chainlink CRE SDK
-- **AI**: Google Gemini 2.0 Flash
-- **Frontend**: React 18 + Vite + Tailwind CSS 4
-- **Storage**: IPFS (via Pinata)
-- **Network**: Ethereum Sepolia Testnet
-
-## Test Results
-
+```bash
+VITE_CONTRACT_ADDRESS=0x013E47Bfc9C25902Ef05A5699fF9c47149Aba759
+VITE_NETWORK=sepolia
+VITE_CRE_HTTP_ENDPOINT=http://localhost:8080/workflow
+VITE_WC_PROJECT_ID=your_walletconnect_project_id
 ```
-Ran 21 tests for test/InvoiceToken.t.sol:InvoiceTokenTest
-[PASS] test_getAdvanceRate_tiers()
-[PASS] test_getUnpaidInvoices_excludesPaid()
-[PASS] test_onReport_revertsOnInvalidPrefix()
-[PASS] test_onReport_revertsOnUnauthorizedForwarder()
-[PASS] test_purchaseInvoice_revertsOnAlreadyPurchased()
-[PASS] test_purchaseInvoice_revertsOnInsufficientPayment()
-[PASS] test_purchaseInvoice_revertsOnNonExistent()
-[PASS] test_purchaseInvoice_success()
-[PASS] test_releasePayment_revertsBeforeDueDate()
-[PASS] test_releasePayment_revertsOnAlreadyPaid()
-[PASS] test_releasePayment_succeedsAfterDueDate()
-[PASS] test_requestSettlement_emitsEvent()
-[PASS] test_requestSettlement_revertsOnPaid()
-[PASS] test_tokenizeInvoice_emitsCorrectAdvanceRates()
-[PASS] test_tokenizeInvoice_revertsOnInvalidRiskScore()
-[PASS] test_tokenizeInvoice_revertsOnPastDueDate()
-[PASS] test_tokenizeInvoice_revertsOnZeroAmount()
-[PASS] test_tokenizeInvoice_success()
-[PASS] test_updateRiskScore_emitsAlertOnBigChange()
-[PASS] test_updateRiskScore_noAlertOnSmallChange()
-[PASS] test_updateRiskScore_revertsOnInvalidScore()
-
-Suite result: ok. 21 passed; 0 failed; 0 skipped
-```
-
-## License
-
-MIT
 
 ---
 
-*Built for Chainlink Convergence 2026 Hackathon*
+##  Challenges We Faced
+
+- CRE forwarder gating on Sepolia
+- Ensuring correct report prefix routing
+- Syncing frontend with contract events
+- Ensuring deterministic demo flows
+
+---
+
+## Accomplishments
+
+- Implemented all three CRE triggers
+- Built prefix-based report routing
+- Designed on-chain liquidation enforcement
+- Created end-to-end tokenization → monitoring → liquidation lifecycle
+- Demonstrated deterministic capital protection
+
+---
+
+##  Roadmap
+
+- Integrate regulated credit data providers
+- Add escrow-based settlement module
+- Deploy to mainnet
+- Integrate with RWA marketplaces
+- Add secondary trading module
+
+---
+
+## 🔒 Why This Matters
+
+InvoiceGuard transforms:
+
+> Off-chain credit intelligence →
+> Consensus-verified computation →
+> Deterministic on-chain liquidation enforcement.
+
+**CRE is the control layer.**

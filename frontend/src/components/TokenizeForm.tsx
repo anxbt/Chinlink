@@ -80,7 +80,7 @@ const TokenizeForm = () => {
           + New
         </button>
       </DialogTrigger>
-      <DialogContent className="bg-card border-border max-w-md">
+      <DialogContent className="bg-card border-border max-w-md" aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle className="text-sm font-mono">
             Tokenize Invoice
